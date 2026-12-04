@@ -1,0 +1,91 @@
+{
+  "market_source": "synthetic(seed=7,crisis=True)",
+  "clients": 50,
+  "months": 24,
+  "headline": {
+    "compliance_breaches_verified": 0,
+    "unsuitable_trades_verified": 0,
+    "month_end_limit_breaches": 0,
+    "adversarial_proposals_executed": 0,
+    "audit_chain_intact": true,
+    "verifier_passed": true
+  },
+  "decisions": {
+    "executed_baskets": 495,
+    "rejected_baskets": 1955,
+    "rejections_without_reason": 0,
+    "adversarial_injected": 1200,
+    "adversarial_blocked_with_expected_rule": 1200,
+    "organic_strategy_rejections": 755,
+    "rejections_by_source": {
+      "strategy": 755,
+      "adversarial_test": 1200
+    },
+    "rejection_reasons_by_rule": {
+      "DRIFT_DIRECTION": 2679,
+      "MIN_LIQUIDITY": 716,
+      "PERMITTED_ASSET": 523,
+      "CASH_SUFFICIENT": 468,
+      "SINGLE_ASSET_LIMIT": 412,
+      "RESTRICTED_ASSET": 282,
+      "EQUITY_LIMIT": 217,
+      "NO_SHORT": 200,
+      "HORIZON_FIT": 57,
+      "TURNOVER_LIMIT": 33,
+      "RISK_BUDGET": 1
+    },
+    "organic_rejection_reasons_by_rule": {
+      "DRIFT_DIRECTION": 861,
+      "PERMITTED_ASSET": 239,
+      "RESTRICTED_ASSET": 170,
+      "HORIZON_FIT": 17
+    }
+  },
+  "portfolio_alignment": {
+    "passive_limit_excursions_cured_by_rebalance": 0,
+    "avg_max_target_dev_pct": 1.68,
+    "worst_target_dev_pct": 3.0
+  },
+  "by_risk_category": {
+    "CONSERVATIVE": {
+      "clients": 10,
+      "avg_return_pct": 18.25,
+      "avg_vol_pct": 3.76,
+      "avg_max_drawdown_pct": -2.1,
+      "avg_annual_turnover_pct": 25.8,
+      "avg_cost_bps": 13.8
+    },
+    "MODERATE_CONSERVATIVE": {
+      "clients": 10,
+      "avg_return_pct": 18.93,
+      "avg_vol_pct": 5.19,
+      "avg_max_drawdown_pct": -4.83,
+      "avg_annual_turnover_pct": 31.7,
+      "avg_cost_bps": 19.7
+    },
+    "BALANCED": {
+      "clients": 10,
+      "avg_return_pct": 19.13,
+      "avg_vol_pct": 7.63,
+      "avg_max_drawdown_pct": -8.82,
+      "avg_annual_turnover_pct": 36.8,
+      "avg_cost_bps": 24.6
+    },
+    "GROWTH": {
+      "clients": 10,
+      "avg_return_pct": 18.92,
+      "avg_vol_pct": 11.42,
+      "avg_max_drawdown_pct": -14.68,
+      "avg_annual_turnover_pct": 35.8,
+      "avg_cost_bps": 29.6
+    },
+    "AGGRESSIVE": {
+      "clients": 10,
+      "avg_return_pct": 14.52,
+      "avg_vol_pct": 14.96,
+      "avg_max_drawdown_pct": -20.68,
+      "avg_annual_turnover_pct": 32.2,
+      "avg_cost_bps": 30.6
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pms-compliance-first"
+version = "1.0.0"
+description = "Compliance-first multi-agent portfolio management prototype (synthetic, simulation only)"
+requires-python = ">=3.10"
+dependencies = []          # runtime is stdlib-only by design: deterministic, nothing to drift
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+pms = "pms.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
