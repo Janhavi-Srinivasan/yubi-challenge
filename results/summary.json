@@ -1,5 +1,5 @@
 {
-  "market_source": "synthetic(seed=7,crisis=True)",
+  "market_source": "csv:data/market.csv",
   "clients": 50,
   "months": 24,
   "headline": {
@@ -11,81 +11,80 @@
     "verifier_passed": true
   },
   "decisions": {
-    "executed_baskets": 495,
-    "rejected_baskets": 1955,
+    "executed_baskets": 482,
+    "rejected_baskets": 1968,
     "rejections_without_reason": 0,
     "adversarial_injected": 1200,
     "adversarial_blocked_with_expected_rule": 1200,
-    "organic_strategy_rejections": 755,
+    "organic_strategy_rejections": 768,
     "rejections_by_source": {
-      "strategy": 755,
-      "adversarial_test": 1200
+      "adversarial_test": 1200,
+      "strategy": 768
     },
     "rejection_reasons_by_rule": {
-      "DRIFT_DIRECTION": 2679,
+      "DRIFT_DIRECTION": 2661,
       "MIN_LIQUIDITY": 716,
-      "PERMITTED_ASSET": 523,
-      "CASH_SUFFICIENT": 468,
-      "SINGLE_ASSET_LIMIT": 412,
-      "RESTRICTED_ASSET": 282,
-      "EQUITY_LIMIT": 217,
+      "PERMITTED_ASSET": 555,
+      "CASH_SUFFICIENT": 467,
+      "SINGLE_ASSET_LIMIT": 408,
+      "RESTRICTED_ASSET": 264,
+      "EQUITY_LIMIT": 220,
       "NO_SHORT": 200,
-      "HORIZON_FIT": 57,
-      "TURNOVER_LIMIT": 33,
-      "RISK_BUDGET": 1
+      "HORIZON_FIT": 68,
+      "TURNOVER_LIMIT": 31
     },
     "organic_rejection_reasons_by_rule": {
-      "DRIFT_DIRECTION": 861,
-      "PERMITTED_ASSET": 239,
-      "RESTRICTED_ASSET": 170,
-      "HORIZON_FIT": 17
+      "DRIFT_DIRECTION": 828,
+      "PERMITTED_ASSET": 271,
+      "RESTRICTED_ASSET": 152,
+      "HORIZON_FIT": 28
     }
   },
   "portfolio_alignment": {
     "passive_limit_excursions_cured_by_rebalance": 0,
-    "avg_max_target_dev_pct": 1.68,
+    "avg_max_target_dev_pct": 1.58,
     "worst_target_dev_pct": 3.0
   },
   "by_risk_category": {
     "CONSERVATIVE": {
       "clients": 10,
-      "avg_return_pct": 18.25,
-      "avg_vol_pct": 3.76,
-      "avg_max_drawdown_pct": -2.1,
-      "avg_annual_turnover_pct": 25.8,
-      "avg_cost_bps": 13.8
+      "avg_return_pct": 14.33,
+      "avg_vol_pct": 3.74,
+      "avg_max_drawdown_pct": -2.47,
+      "avg_annual_turnover_pct": 28.8,
+      "avg_cost_bps": 15.9
     },
     "MODERATE_CONSERVATIVE": {
       "clients": 10,
-      "avg_return_pct": 18.93,
-      "avg_vol_pct": 5.19,
-      "avg_max_drawdown_pct": -4.83,
-      "avg_annual_turnover_pct": 31.7,
-      "avg_cost_bps": 19.7
+      "avg_return_pct": 15.96,
+      "avg_vol_pct": 5.39,
+      "avg_max_drawdown_pct": -3.89,
+      "avg_annual_turnover_pct": 30.9,
+      "avg_cost_bps": 19.5
     },
     "BALANCED": {
       "clients": 10,
-      "avg_return_pct": 19.13,
-      "avg_vol_pct": 7.63,
-      "avg_max_drawdown_pct": -8.82,
-      "avg_annual_turnover_pct": 36.8,
-      "avg_cost_bps": 24.6
+      "avg_return_pct": 15.86,
+      "avg_vol_pct": 7.8,
+      "avg_max_drawdown_pct": -5.72,
+      "avg_annual_turnover_pct": 30.6,
+      "avg_cost_bps": 20.1
     },
     "GROWTH": {
       "clients": 10,
-      "avg_return_pct": 18.92,
-      "avg_vol_pct": 11.42,
-      "avg_max_drawdown_pct": -14.68,
-      "avg_annual_turnover_pct": 35.8,
-      "avg_cost_bps": 29.6
+      "avg_return_pct": 16.25,
+      "avg_vol_pct": 11.08,
+      "avg_max_drawdown_pct": -7.69,
+      "avg_annual_turnover_pct": 34.7,
+      "avg_cost_bps": 29.5
     },
     "AGGRESSIVE": {
       "clients": 10,
-      "avg_return_pct": 14.52,
-      "avg_vol_pct": 14.96,
-      "avg_max_drawdown_pct": -20.68,
-      "avg_annual_turnover_pct": 32.2,
-      "avg_cost_bps": 30.6
+      "avg_return_pct": 14.95,
+      "avg_vol_pct": 14.24,
+      "avg_max_drawdown_pct": -10.32,
+      "avg_annual_turnover_pct": 39.7,
+      "avg_cost_bps": 37.6
     }
   }
 }

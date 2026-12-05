@@ -18,4 +18,4 @@ RUN useradd --create-home runner && mkdir -p /app/results && chown -R runner /ap
 USER runner
 
 # default: run the 50-client / 24-month simulation, verify the audit log, write reports
-CMD ["pms", "run", "--out", "/app/results"]
+CMD ["pms", "run", "--data", "data/market.csv", "--data-kind", "nav", "--out", "/app/results"]
