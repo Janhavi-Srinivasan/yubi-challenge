@@ -4,11 +4,12 @@
 
 ---
 
-
+**Problem Number & Title:** [5] — Autonomous Portfolio Management System
 **Candidate Name:** S Janhavi
 **Institution & Roll Identifier:** Vellore Institute of Technology,Chennai [23BCE1321] 
-**GitHub Repository Link:** https://github.com/Janhavi-Srinivasan/yubi-challenge/tree/main
-**Target Commit Hash:** [Exact 7-to-40 character SHA] 
+**GitHub Repository Link:** https://github.com/Janhavi-Srinivasan/yubi-challenge
+**Target Commit Hash:** [7–40 char SHA]
+
 
 
 ## 1. Problem Definition
