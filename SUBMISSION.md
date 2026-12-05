@@ -1,156 +1,74 @@
-# SUBMISSION — Compliance-First Autonomous Portfolio Management System
+# SUBMISSION — Autonomous Portfolio Management System
 
 *Prototype for 50 synthetic client accounts over a 24-month simulation. Simulated money; not investment advice.*
 
 ---
 
-## 1. Problem definition
 
-Managing many accounts means every portfolio decision must respect that client's own objectives and restrictions
-(permitted/restricted assets, concentration, cash needs, risk appetite). Two failure modes follow:
+**Candidate Name:** S Janhavi
+**Institution & Roll Identifier:** Vellore Institute of Technology,Chennai [23BCE1321] 
+**GitHub Repository Link:** https://github.com/Janhavi-Srinivasan/yubi-challenge/tree/main
+**Target Commit Hash:** [Exact 7-to-40 character SHA] 
 
-1. **Rules scattered or checked inconsistently** → a strategy proposes a trade that is sensible in general but
-   unsuitable or prohibited for *this* account.
-2. **Manual review doesn't scale** with accounts × rebalancing events.
 
-**Goal:** make portfolio decisions for 50 clients over 24 monthly steps while enforcing client-specific rules *before*
-any trade executes, record why each trade was approved/blocked, and finish with **zero compliance breaches and zero
-unsuitable trades**.
+## 1. Problem Definition
 
-**Operational definitions used (so the target is measurable):**
+Each of 50 clients has their own mandate: permitted and restricted assets, concentration, liquidity, risk and turnover limits. A strategy that ignores these can propose a trade forbidden for one account; manual review does not scale. Goal: simulate 50 accounts for 24 months, check every trade against its client's rules *before* execution, log the reason, and execute zero rule-breaking (*breach*) or unsuitable trades.
 
-| Term | Definition in this repo |
+## 2. Solution Approach
+
+Each month:
+1. Client rules and holdings are loaded; prices update holdings.
+2. The strategy proposes trades (rebalance to target, plus a momentum tilt).
+3. The compliance checker approves or blocks each, with reasons.
+4. Approved trades execute with costs; blocked ones do not.
+5. Everything is logged, and a second program re-checks the log.
+
+**Trade-offs**
+- The tilt deliberately ignores client restrictions; otherwise zero breaches proves nothing.
+- Baskets are all-or-nothing, so "sell A, buy B" is judged on its net result.
+- If markets already push an account over a limit, a trade is allowed if it does not worsen the excess; otherwise the account could never be repaired.
+
+## 3. User Interface
+
+No GUI. Command line: `python -m pms run | verify | sweep`. Outputs are files in `results/`.
+
+## 4. System Architecture & Technical Approach
+
+Weight w_i = V_i / ΣV. Risk score r = Σ w_i σ_i (a no-diversification upper bound). A buy of n debits n(1+c_i); a sell credits n(1−c_i). Turnover = (buys+sells)/2 over month-start NAV. An approved trade must leave each limit's excess ≤ max(0, excess before). Plain dicts over 7 assets and frozen dataclasses make a check O(legs). Checker and executor share one arithmetic function. The audit log is a SHA-256 hash chain in JSONL. Standard library only, seeded RNG. No ML: deterministic rules are exhaustively testable.
+
+## 5. Invariants, Concurrency & Edge Conditions
+
+**Invariants:** cash and holdings never negative; no short selling; NAV falls only by costs; no approved trade worsens a limit; turnover within cap; zero month-end excess; baskets atomic; hash chain verifies. Single-threaded; clients are independent.
+
+**Tested edge cases:** NaN, infinite, zero and negative sizes; empty basket; wrong client; CASH leg; weight exactly at a limit; 6,000 fuzzed proposals; 1,200 injected invalid trades; tampered, deleted and reordered logs; a forged log with valid hashes; 8 market seeds; tight limits.
+
+## 6. Empirical Benchmarks & Performance Metrics
+
+**Environment:** Linux container, 1 CPU, Python 3.12.3. **Data is synthetic, not historical:** seeded series, assumed returns 5–15%/yr, volatilities 0.5–25%, a 3-month equity crash, costs 10–40 bps. No baseline compared.
+
+| Measure | Result |
 |---|---|
-| Compliance breach | An *executed* basket that violates any hard rule (R*: permitted/restricted asset, no short, cash ≥ 0, concentration, equity cap, min liquidity, turnover) |
-| Unsuitable trade | An *executed* basket that violates any suitability rule (S*: risk budget, horizon fit, drift direction, cost cap, min size) |
-| Month-end breach (extra) | Any client limit exceeded in a month-end snapshot, trade or no trade |
+| Executed breaches / unsuitable trades | 0 / 0 |
+| Injected invalid trades executed | 0 of 1,200 |
+| 50 clients × 24 months | 2,450 decisions, 0.44 s run, 0.16 s verify |
+| Gate latency | p50 29 µs, p99 72 µs (~34k checks/s) |
+| 2-year volatility by risk category | 3.8% to 15.0% |
+| Max drawdown by risk category | −2.1% to −20.7% |
 
----
+Returns (14–19%) reflect assumed drifts, not performance evidence.
 
-## 2. Approach
+## 7. Trade-Off Analysis & Scalability Limits
 
-**Separate deciding from approving.** The strategy component has no authority; the compliance checker has final
-authority and strategy output can't bypass it (tests assert this for every proposal kind and source).
+**Trade-offs:** the independent verifier adds code and runtime; JSONL is readable but large (~40 KB per client-year); monthly steps miss intramonth breaches.
 
-**Components** (all in `src/pms/`):
+**At 10×:** 500 clients ran in 4.5 s (verify 2.4 s, 40 MB log, passed); scaling is linear. Bottlenecks: one audit file and hash chain (serial writes), and a verifier that holds the whole log. Remediation: shard clients across processes, one chain per shard under a periodic root hash, batched writes, a streaming verifier.
 
-| Spec component | Module | Notes |
-|---|---|---|
-| Client profile manager | `clients.py` | 50 deterministic mandates: 5 risk categories × 10, differing horizon (12–240m), min liquidity (2–15%), restricted assets (0–2 each), concentration/equity/risk limits |
-| Portfolio strategy agent | `strategy.py` | Rebalance basket to the client's own target + a **deliberately account-unaware momentum overlay** |
-| Compliance checker | `compliance.py` | 14 rules, atomic baskets, collects *all* violations, cure semantics |
-| Trade simulator | `execution.py` | Per-asset bps costs; checker simulates with the *same function* the executor uses |
-| Monitoring & audit log | `audit.py`, `orchestrator.py` | SHA-256 hash-chained JSONL with enough inputs to reconstruct each decision |
-| (added) Independent verifier | `verify.py` | Replays the log with separate arithmetic and separate rule code |
+## 8. AI Assistance Audit Log
 
-**Design decisions worth defending**
+**Tools:** Claude Sonnet 5.5 (Anthropic, claude.ai with code execution) wrote most of the code, tests and this document. I defined the task, ran everything locally and reviewed the results.
 
-* **Why make the strategy account-unaware?** If the strategy only ever proposed clean trades, a zero-breach result
-  would be vacuous. The momentum overlay picks from the whole universe, so it routinely tries to buy assets a client
-  can't hold (170 restricted + 239 non-permitted buy attempts, plus 17 horizon violations, blocked organically in the
-  default run).
-* **Atomic baskets.** A tilt is "sell X, buy Y". Judging legs alone would reject the sell (drift) before the buy could
-  fund it. Baskets are evaluated on their net post-trade state; rebalances fall back to leg-by-leg if rejected.
-* **Cure semantics.** Markets can push an account over a limit *without any trade*. Blocking everything in that state
-  would freeze the account, so a trade is allowed iff it doesn't worsen the excess. Those market-driven excursions are
-  counted and logged separately (`passive_excursion`), not hidden.
-* **Costs are inside the check.** A trade sitting exactly on a limit is blocked, because costs shrink NAV and push the
-  weight fractionally over (found while writing tests; now pinned by `test_boundary_*`).
-* **Margins by construction.** Hard limits sit 8pp from the strategic target while the strategy rebalances at 3pp drift
-  or when within 1pp of a limit, so ordinary months never approach a breach.
-* **Stdlib-only, deterministic.** No numpy, no network, no randomness except seeded `random.Random`; two runs produce
-  byte-identical audit logs (tested).
-
----
-
-## 3. Data and simulation
-
-* **Clients:** 50 synthetic mandates (`generate_clients(50, seed=2024)`); each target is validated to satisfy every
-  limit with margin (tested at 3 headroom levels).
-* **Universe (7):** cash proxy, government securities, corporate bonds, gold, large/mid/small-cap equity.
-* **Market data used for the reported results: SYNTHETIC.** The build sandbox had no access to public data sources, so
-  the reported run uses a seeded 36-month factor-model series (12 warm-up months for momentum + 24 simulated) with a
-  3-month equity crisis (equity shock, bond/gold flight-to-quality). **This is not historical data.** The loader
-  `--data file.csv` (returns or NAV levels) is implemented and tested; `data/README.md` lists suggested public proxies.
-  Absolute returns in the report (~15–19% over two years) are an artefact of the synthetic drift assumptions and should
-  not be read as performance evidence.
-* **Step:** month 0 onboarding (100% cash → target), then 24 monthly steps: mark-to-market → review → propose → gate →
-  execute → audit. Transaction costs 10–40 bps by asset, paid from cash.
-
----
-
-## 4. Results (default run: `pms run`, seed 7, `results/`)
-
-| Success measure | Result | Target |
-|---|---|---|
-| Executed trades violating a client rule (verifier) | **0** | 0 |
-| Executed trades failing suitability (verifier) | **0** | 0 |
-| Month-end limit breaches | **0** | 0 |
-| Blocked trades with a recorded reason | 1,955 / 1,955 | all |
-| Injected invalid proposals executed | **0 of 1,200** | 0 |
-| …blocked citing the rule they were built to violate | 1,200 / 1,200 | all |
-| Audit hash chain intact | yes | yes |
-| Alignment: avg / worst max-deviation from target at month-end | 1.68% / 3.00% (the band) | within band |
-
-* **Volume:** 495 executed baskets, 1,955 rejected (1,200 injected + 755 organic strategy rejections).
-* **Organic rejections** (strategy's own proposals): 861 rule hits for DRIFT_DIRECTION, 239 PERMITTED_ASSET,
-  170 RESTRICTED_ASSET, 17 HORIZON_FIT (one proposal can trip several rules).
-* **Supporting performance** (net of costs, per category) is in `results/report.md` and `per_client.csv`: volatility
-  rises monotonically with risk category (3.8% → 15.0%), max drawdown −2.1% → −20.7%, annual turnover ≈ 26–37%, cost
-  14–31 bps of initial capital over two years.
-
-**Robustness (`pms sweep`, reproducible).** 20 market seeds × 3 limit tightnesses × 50 clients × 24 months = 60 full
-runs, each independently verified:
-
-| Headroom (target→limit) | Failed runs | Market-driven limit excursions, all cured |
-|---|---|---|
-| 8pp (default) | 0 / 20 | 1 |
-| 4pp | 0 / 20 | 329 |
-| 3pp | 0 / 20 | 753 |
-
-**Important honesty note:** in the *default* configuration the market almost never pushes an account past a hard limit
-(0 excursions on the reported seed). The tighter-limit runs exist precisely to prove the cure path works when it
-*is* needed.
-
----
-
-## 5. Testing (75 tests, ~5 s)
-
-* **Unit / edge:** one test per rule; boundaries; NaN/∞/negative/zero notionals; CASH not tradable; unknown asset;
-  wrong client; empty basket; zero NAV; all-violations-reported; atomicity; gate purity; cure allowed vs worsening
-  blocked; costs counted in cash sufficiency.
-* **Invariants / property:** a fuzzer pushes ~6,000 random proposals (50 mandates, random holdings/turnover) through the
-  gate and asserts, for every approved one: no negative holdings or cash, NAV falls by exactly the cost, buys only in
-  permitted/unrestricted assets, no limit worsened, turnover within cap. Full-run invariants: cash ≥ 0, weights sum to
-  1, zero month-end excess, determinism, 8 market seeds, tight-limit runs with cures exercised.
-* **Audit integrity:** tampering, deletion, reordering all break the chain; a **forged log re-signed with a valid
-  chain** (a restricted-asset buy marked "approved") is still caught by the verifier's replay.
-* **Mutation check (run during development):** 7 deliberately broken versions of the gate (skip restricted check,
-  ignore concentration, drop costs from cash, loosen cure, disable turnover cap, allow shorting, truncate violations)
-  were each caught by the suite.
-
----
-
-## 6. Limitations (read before trusting the headline)
-
-1. **Synthetic market data** in the reported results (see §3). Real data may behave differently, though the rule
-   enforcement does not depend on the data source.
-2. **The rules are ones I defined.** Zero breaches means those rules were enforced; it does not mean they're the right
-   rules. The 14-rule set is a stand-in for a real suitability/compliance policy.
-3. **The verifier is independent code, not an independent specification.** It re-implements the rules separately, so it
-   catches implementation bugs, tampering and executor/log drift, but a misreading of the *policy* would appear in both.
-4. **"Agents" are deterministic components**, not LLM agents; chosen so the safety layer can be exhaustively tested.
-   An LLM-based strategy could be dropped in behind `StrategyAgent.propose` unchanged because it has no authority.
-5. **Simplifications:** monthly steps only; flat bps costs, no market impact; no taxes, cash flows, settlement lag,
-   price staleness, or intramonth breaches; risk score is a no-diversification upper bound, not a covariance model.
-6. **Docker image not built in the authoring sandbox** (no Docker there). The same install + test + run path was
-   verified in a clean virtualenv via `pip install ".[dev]"`; the Dockerfile runs the test-suite at build time.
-7. **A real zero-breach claim would need** broader data, operational controls, legal review and human oversight.
-
----
-
-## 7. Reproduce
-
-```bash
-pip install -e ".[dev]" && pytest -q && pms run --out results && pms sweep
-```
+**Flawed output, diagnosis, fix**
+1. *Wrong test assumption.* The AI wrote a test expecting a trade ending exactly on a concentration limit to pass. It failed. Diagnosis: transaction costs shrink NAV, so the asset's weight ends fractionally above the limit; the gate was right. Fix: test either side of the boundary.
+2. *Untested repair path.* The first run had zero limit excursions, so the "cure" logic never executed despite passing tests. Fix: `--headroom` stress runs, 753 excursions repaired, 0 breaches.
+3. *Bad data assumptions.* The AI's placeholder fund code was a real fund, so seven downloaded series were identical (same 19,093-byte size), and several suggested funds were discontinued (data ending 2013, 2019, 2022). Fix: duplicate-code and staleness guards; incomplete months dropped.
